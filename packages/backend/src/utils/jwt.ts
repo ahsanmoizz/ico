@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 
 export interface TokenPayload {
   userId: string;
@@ -12,11 +12,13 @@ const ACCESS_EXPIRY = process.env['JWT_ACCESS_EXPIRY'] || '15m';
 const REFRESH_EXPIRY = process.env['JWT_REFRESH_EXPIRY'] || '7d';
 
 export function generateAccessToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: ACCESS_EXPIRY });
+  const options: SignOptions = { expiresIn: ACCESS_EXPIRY as unknown as number };
+  return jwt.sign(payload, JWT_SECRET, options);
 }
 
 export function generateRefreshToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_REFRESH_SECRET, { expiresIn: REFRESH_EXPIRY });
+  const options: SignOptions = { expiresIn: REFRESH_EXPIRY as unknown as number };
+  return jwt.sign(payload, JWT_REFRESH_SECRET, options);
 }
 
 export function verifyAccessToken(token: string): TokenPayload {

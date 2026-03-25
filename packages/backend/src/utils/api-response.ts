@@ -8,11 +8,11 @@ interface PaginationMeta {
 }
 
 export function sendSuccess(res: Response, data: unknown, statusCode = 200, meta?: Record<string, unknown>) {
-  res.status(statusCode).json({
-    success: true,
-    data,
-    ...(meta && { meta }),
-  });
+  const response: Record<string, unknown> = { success: true, data };
+  if (meta) {
+    response['meta'] = meta;
+  }
+  res.status(statusCode).json(response);
 }
 
 export function sendError(
@@ -22,14 +22,11 @@ export function sendError(
   code = 'INTERNAL_ERROR',
   details?: unknown
 ) {
-  res.status(statusCode).json({
-    success: false,
-    error: {
-      message,
-      code,
-      ...(details && { details }),
-    },
-  });
+  const error: Record<string, unknown> = { message, code };
+  if (details) {
+    error['details'] = details;
+  }
+  res.status(statusCode).json({ success: false, error });
 }
 
 export function sendPaginated(res: Response, data: unknown[], pagination: PaginationMeta) {
