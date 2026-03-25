@@ -17,6 +17,7 @@ export const employees = pgTable('employees', {
   canApproveAgents: boolean('can_approve_agents').notNull().default(false),
   canAcceptVideoQueue: boolean('can_accept_video_queue').notNull().default(false),
   canCaptureVerificationImages: boolean('can_capture_verification_images').notNull().default(false),
+  canModerateImages: boolean('can_moderate_images').notNull().default(false),
 
   status: employeeStatusEnum('status').notNull().default('active'),
   invitedAt: timestamp('invited_at', { withTimezone: true }).notNull().defaultNow(),

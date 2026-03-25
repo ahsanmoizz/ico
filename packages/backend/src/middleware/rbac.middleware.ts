@@ -7,7 +7,8 @@ type PermissionKey =
   | 'canVerifyDocuments'
   | 'canApproveAgents'
   | 'canAcceptVideoQueue'
-  | 'canCaptureVerificationImages';
+  | 'canCaptureVerificationImages'
+  | 'canModerateImages';
 
 /**
  * Role-based access control middleware.

@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { db } from '../db/connection.js';
 import { agents, users } from '../db/schema/index.js';
 import { AppError } from '../utils/api-error.js';
@@ -111,6 +111,130 @@ export class AdminService {
 
       log.info('Agent rejected', { agentId, adminUserId });
       return updatedAgent;
+    });
+  }
+
+  /**
+   * Final Approve Stage 2 application.
+   */
+  async finalApproveAgent(agentId: string, adminUserId: string, auditContext?: any) {
+    return await db.transaction(async (tx) => {
+      const agent = await tx.query.agents.findFirst({
+        where: eq(agents.id, agentId),
+      });
+
+      if (!agent) throw AppError.notFound('Agent not found');
+      if (agent.status !== 'pending_final_approval') {
+        throw AppError.badRequest(`Agent cannot be final-approved from status: ${agent.status}`);
+      }
+
+      // 1. Update agent status
+      const [updatedAgent] = await tx
+        .update(agents)
+        .set({ status: 'approved', approvedAt: new Date() } as any)
+        .where(eq(agents.id, agentId))
+        .returning();
+
+      // 2. Activate the underlying user account (if not already)
+      await tx
+        .update(users)
+        .set({ isActive: true })
+        .where(eq(users.id, agent.userId));
+
+      logAudit({
+        userId: adminUserId,
+        action: 'AGENT_FINAL_APPROVED',
+        entityType: 'agent',
+        entityId: agentId,
+        oldValue: { status: agent.status },
+        newValue: { status: 'approved' },
+        ipAddress: auditContext?.ipAddress,
+        userAgent: auditContext?.userAgent,
+      });
+
+      // TODO (Future): Send Welcome email
+
+      log.info('Agent final approved', { agentId, adminUserId });
+      return updatedAgent;
+    });
+  }
+
+  /**
+   * Ban an agent and disable their login.
+   */
+  async banAgent(agentId: string, adminUserId: string, reason: string, auditContext?: any) {
+    return await db.transaction(async (tx) => {
+      const agent = await tx.query.agents.findFirst({
+        where: eq(agents.id, agentId),
+      });
+
+      if (!agent) throw AppError.notFound('Agent not found');
+      if (agent.status === 'banned') throw AppError.badRequest('Agent is already banned');
+
+      // 1. Update agent status to banned
+      const [updatedAgent] = await tx
+        .update(agents)
+        .set({ status: 'banned' } as any)
+        .where(eq(agents.id, agentId))
+        .returning();
+
+      // 2. Disable user login
+      await tx
+        .update(users)
+        .set({ isActive: false })
+        .where(eq(users.id, agent.userId));
+
+      logAudit({
+        userId: adminUserId,
+        action: 'AGENT_BANNED',
+        entityType: 'agent',
+        entityId: agentId,
+        oldValue: { status: agent.status },
+        newValue: { status: 'banned', reason },
+        ipAddress: auditContext?.ipAddress,
+        userAgent: auditContext?.userAgent,
+      });
+
+      log.info('Agent banned', { agentId, adminUserId, reason });
+      return updatedAgent;
+    });
+  }
+
+  /**
+   * Bulk manipulate visibility mapping for an entire region.
+   * Useful for pausing agent operations in regions due to regulation changes.
+   */
+  async bulkUpdateAgentVisibility(country: string, state: string, action: 'pause' | 'unpause', adminUserId: string, auditContext?: any) {
+    return await db.transaction(async (tx) => {
+      // If action is pause, we change all approved agents to paused
+      // If action is unpause, we change paused back to approved
+      const targetStatus = action === 'pause' ? 'approved' : 'paused';
+      const newStatus = action === 'pause' ? 'paused' : 'approved';
+
+      const updateResult = await tx
+        .update(agents)
+        .set({ status: newStatus } as any)
+        .where(
+          and(
+            eq(agents.country, country),
+            eq(agents.state, state),
+            eq(agents.status, targetStatus)
+          )
+        )
+        .returning({ id: agents.id });
+
+      logAudit({
+        userId: adminUserId,
+        action: 'AGENT_BULK_VISIBILITY_UPDATED',
+        entityType: 'agent',
+        entityId: 'BULK',
+        newValue: { country, state, action, affectedCount: updateResult.length },
+        ipAddress: auditContext?.ipAddress,
+        userAgent: auditContext?.userAgent,
+      });
+
+      log.info('Bulk agent visibility updated', { adminUserId, country, state, action, count: updateResult.length });
+      return { success: true, affectedCount: updateResult.length };
     });
   }
 }
