@@ -17,7 +17,7 @@
 ## Phases
 
 ### Phase 1: Foundation & Project Scaffolding
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Set up monorepo structure, database schema, authentication system, and development tooling.
 
 **Deliverables:**
@@ -34,7 +34,7 @@
 ---
 
 ### Phase 2: Agent Registration & Profile Management
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Complete agent onboarding flow with two-stage registration, document uploads, and profile management.
 
 **Deliverables:**

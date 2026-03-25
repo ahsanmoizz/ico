@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { verifyAccessToken, type TokenPayload } from '../utils/jwt.js';
+import { verifyAccessToken, verifyStage2Token, type TokenPayload } from '../utils/jwt.js';
 
 // Extend Express Request
 declare global {
@@ -49,4 +49,31 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
     }
   }
   next();
+}
+
+/**
+ * Middleware for Stage 2 Registration. Requires the specific 72hr Stage 2 JWT.
+ */
+export function requireStage2Token(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith('Bearer ')) {
+    res.status(401).json({
+      success: false,
+      error: { message: 'Stage 2 token missing', code: 'UNAUTHORIZED' },
+    });
+    return;
+  }
+
+  const token = authHeader.slice(7);
+  try {
+    const payload = verifyStage2Token(token);
+    // Attach stage2Payload to request
+    (req as any).stage2Payload = payload;
+    next();
+  } catch {
+    res.status(401).json({
+      success: false,
+      error: { message: 'Invalid or expired Stage 2 token', code: 'TOKEN_EXPIRED' },
+    });
+  }
 }

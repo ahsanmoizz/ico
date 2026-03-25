@@ -1,6 +1,7 @@
 import app from './app.js';
 import { pool, closeDatabaseConnection } from './db/connection.js';
 import { getLogger } from './utils/logger.js';
+import { startDocumentExpiryCron } from './cron/document-expiry.cron.js';
 
 const log = getLogger('server');
 const PORT = parseInt(process.env['PORT'] || '3001', 10);
@@ -12,6 +13,9 @@ async function start() {
     await client.query('SELECT 1');
     client.release();
     log.info('Database connected');
+    
+    // Start background jobs only if DB is available
+    startDocumentExpiryCron();
   } catch (error) {
     log.error('Failed to connect to database', {
       error: (error as Error).message,

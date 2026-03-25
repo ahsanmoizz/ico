@@ -6,6 +6,13 @@ export interface TokenPayload {
   role: string;
 }
 
+export interface Stage2TokenPayload {
+  userId: string;
+  agentId: string;
+  email: string;
+  purpose: 'stage2_registration';
+}
+
 const JWT_SECRET = process.env['JWT_SECRET'] || 'dev-jwt-secret';
 const JWT_REFRESH_SECRET = process.env['JWT_REFRESH_SECRET'] || 'dev-refresh-secret';
 const ACCESS_EXPIRY = process.env['JWT_ACCESS_EXPIRY'] || '15m';
@@ -23,6 +30,14 @@ export function generateRefreshToken(payload: TokenPayload): string {
 
 export function verifyAccessToken(token: string): TokenPayload {
   return jwt.verify(token, JWT_SECRET) as TokenPayload;
+}
+
+export function verifyStage2Token(token: string): Stage2TokenPayload {
+  const payload = jwt.verify(token, JWT_SECRET) as Stage2TokenPayload;
+  if (payload.purpose !== 'stage2_registration') {
+    throw new Error('Invalid token purpose');
+  }
+  return payload;
 }
 
 export function verifyRefreshToken(token: string): TokenPayload {
