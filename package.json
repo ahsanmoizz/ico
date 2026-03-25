@@ -1,0 +1,23 @@
+{
+  "name": "daily-ico",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent Directory Website for DAILY Crypto - ICO",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@daily-ico/backend",
+    "build:backend": "npm run build --workspace=@daily-ico/backend",
+    "build:shared": "npm run build --workspace=@daily-ico/shared",
+    "build": "npm run build:shared && npm run build:backend",
+    "lint": "eslint packages/*/src --ext .ts,.tsx",
+    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,json}\"",
+    "format:check": "prettier --check \"packages/*/src/**/*.{ts,tsx,json}\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "author": "Mr. Dias",
+  "license": "UNLICENSED"
+}

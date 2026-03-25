@@ -1,0 +1,6 @@
+{
+  "name": "@daily-ico/frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend for Agent Directory Website — will be scaffolded with Vite+React in Phase 4"
+}
