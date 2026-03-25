@@ -4,10 +4,11 @@
 
 ## Current Status
 
-- **Phase**: Not started
+- **Phase**: 1 (Foundation & Project Scaffolding)
 - **Milestone**: v1.0
+- **Task**: Planning complete
+- **Status**: Ready for execution
 - **Blockers**: None
-- **Next Action**: `/plan 1` to begin Phase 1 (Foundation & Scaffolding)
 
 ## Active Context
 
@@ -18,6 +19,16 @@
 - OTP: 2factor.in (pending approval, pluggable adapter design)
 - Deployment: Self-hosted VPS with own domain
 
+## Phase 1 Plans
+
+| Plan | Name | Wave | Status |
+|------|------|------|--------|
+| 1.1 | Monorepo Scaffolding & Tooling | 1 | Ready |
+| 1.2 | PostgreSQL Schema Design | 1 | Ready |
+| 1.3 | Authentication System (JWT + Argon2 + RBAC) | 2 | Ready |
+| 1.4 | API Scaffolding & Middleware Stack | 2 | Ready |
+| 1.5 | Docker Compose & Dev Environment | 2 | Ready |
+
 ## Key Decisions
 
 | Date | Decision | Rationale |
@@ -27,3 +38,7 @@
 | 2026-03-25 | Self-hosted coturn for WebRTC | User has own VPS, avoids third-party dependency |
 | 2026-03-25 | Pluggable OTP adapter | 2factor.in pending approval, need fallback option |
 | 2026-03-25 | Full production build (not MVP) | User requirement: complete, production-grade system |
+
+## Next Steps
+
+1. `/execute 1` — Run all Phase 1 plans
