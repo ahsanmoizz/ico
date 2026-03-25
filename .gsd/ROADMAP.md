@@ -92,7 +92,7 @@
 
 ---
 
-### Phase 5: Messaging System
+### Phase 5: Agent Portal & Messaging System
 **Status**: ⬜ Not Started
 **Objective**: Full messaging pipeline from visitor to agent with admin oversight.
 
