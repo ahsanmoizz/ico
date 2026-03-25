@@ -74,7 +74,7 @@
 
 ---
 
-### Phase 4: Visitor Frontend & Search
+### [x] Phase 4: Visitor Frontend — Next.js Application (Search, Map, Messaging)
 **Status**: ⬜ Not Started
 **Objective**: Public-facing visitor experience with agent search, map, list view, and profile pages.
 
